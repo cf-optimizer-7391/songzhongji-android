@@ -1,0 +1,6 @@
+{
+  "versionCode": 1,
+  "versionName": "0.1",
+  "apkUrl": "https://github.com/cf-optimizer-7391/songzhongji-android/releases/download/v0.1/songzhongji-android-v0.1.apk",
+  "notes": "送中姬 v0.1 阶段0：隧道验证、经节点测延迟自动排序选最快、直连自动更新。"
+}
