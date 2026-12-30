@@ -1,8 +1,8 @@
 {
-  "versionCode": 7,
-  "versionName": "0.2.0",
-  "apkUrl": "https://github.com/cf-optimizer-7391/songzhongji-android/releases/download/v0.2.0/songzhongji-android-v0.1.apk",
-  "notes": "策略组远程规则脚本插件"
+  "versionCode": 8,
+  "versionName": "0.2.1",
+  "apkUrl": "https://github.com/cf-optimizer-7391/songzhongji-android/releases/download/v0.2.1/songzhongji-android-v0.1.apk",
+  "notes": "自动更新缓存修复"
 }
 
 
