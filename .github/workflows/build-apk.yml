@@ -1,0 +1,82 @@
+name: Build APK (送中姬 Android)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+env:
+  SING_BOX_VERSION: v1.14.12
+  NDK_VERSION: 28.0.13004108
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Unzip source
+        run: unzip -o songzhongji-android-v0.1.zip
+
+      - name: Set up JDK 17 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Go (sing-box v1.14.12 go.mod 要求 go 1.26)
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.26'
+
+      - name: Cache libbox.aar
+        id: cache-libbox
+        uses: actions/cache@v4
+        with:
+          path: app/libs/libbox.aar
+          key: libbox-${{ env.SING_BOX_VERSION }}-ndk${{ env.NDK_VERSION }}-v1
+
+      - name: Install Android NDK
+        if: steps.cache-libbox.outputs.cache-hit != 'true'
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;${NDK_VERSION}"
+
+      - name: Build libbox.aar from sing-box source (官方路线 make lib_install + make lib_android)
+        if: steps.cache-libbox.outputs.cache-hit != 'true'
+        env:
+          ANDROID_NDK_HOME: ${{ env.ANDROID_HOME }}/ndk/${{ env.NDK_VERSION }}
+        run: |
+          set -eux
+          git clone --depth 1 --branch "$SING_BOX_VERSION" https://github.com/SagerNet/sing-box.git /tmp/sing-box
+          cd /tmp/sing-box
+          make lib_install
+          export PATH="$(go env GOPATH)/bin:$PATH"
+          gomobile init
+          make lib_android
+          ls -lh libbox.aar
+          mkdir -p "$GITHUB_WORKSPACE/app/libs"
+          cp libbox.aar "$GITHUB_WORKSPACE/app/libs/libbox.aar"
+
+      - name: Verify libbox.aar
+        run: |
+          ls -lh app/libs/libbox.aar
+          unzip -l app/libs/libbox.aar | head -30
+
+      - name: Set up Gradle 8.7
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Build debug APK
+        run: gradle assembleDebug --stacktrace
+
+      - name: Rename APK
+        run: cp app/build/outputs/apk/debug/app-debug.apk songzhongji-android-v0.1.apk
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: songzhongji-android-v0.1.apk
+          path: songzhongji-android-v0.1.apk
