@@ -1,12 +1,6 @@
 {
-  "versionCode": 11,
-  "versionName": "0.2.4",
-  "apkUrl": "https://github.com/cf-optimizer-7391/songzhongji-android/releases/download/v0.2.4/songzhongji-android-v0.1.apk",
-  "notes": "固定签名多源更新"
+  "versionCode": 12,
+  "versionName": "0.2.5",
+  "apkUrl": "https://github.com/cf-optimizer-7391/songzhongji-android/releases/download/v0.2.5/songzhongji-android-v0.1.apk",
+  "notes": "Loon UI + latency fix"
 }
-
-
-
-
-
-
